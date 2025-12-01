@@ -2,12 +2,14 @@ package com.h3ydhruv.SpringbootWebTutorial.controllers;
 
 import com.h3ydhruv.SpringbootWebTutorial.dto.EmployeeDTO;
 import com.h3ydhruv.SpringbootWebTutorial.services.EmployeeService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @RestController
@@ -27,8 +29,13 @@ public class EmployeeController {
     @GetMapping("/{employeeId}")
     public ResponseEntity<Optional<EmployeeDTO>> getEmployeeById(@PathVariable Long employeeId){
         Optional<EmployeeDTO> employeeDTO = employeeService.getEmployeeById(employeeId);
-        if(employeeDTO.isEmpty()) return ResponseEntity.notFound().build();
+        if(employeeDTO.isEmpty()) throw new NoSuchElementException("No Such Employee Found with given ID, Please Check again!!!");
         return ResponseEntity.ok(employeeDTO);
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<String> handleEmployeeNotFound(NoSuchElementException exception){
+        return new ResponseEntity<>(exception.getMessage(),HttpStatus.NOT_FOUND);
     }
 
 //    @GetMapping("/{name}")
@@ -42,13 +49,13 @@ public class EmployeeController {
     }
 
     @PostMapping
-    public ResponseEntity<EmployeeDTO>  createEmployee(@RequestBody EmployeeDTO inputEmployee){
+    public ResponseEntity<EmployeeDTO>  createEmployee(@RequestBody @Valid EmployeeDTO inputEmployee){
         EmployeeDTO createdEmployee = employeeService.createEmployee(inputEmployee);
         return new ResponseEntity<>(createdEmployee, HttpStatus.CREATED);
     }
 
     @PutMapping("/{employeeId}")
-    public ResponseEntity<EmployeeDTO> updateEmployeeById(@RequestBody EmployeeDTO updatedEmployeeData, @PathVariable Long employeeId){
+    public ResponseEntity<EmployeeDTO> updateEmployeeById(@RequestBody @Valid EmployeeDTO updatedEmployeeData, @PathVariable Long employeeId){
         return ResponseEntity.ok(employeeService.updateEmployeeById(employeeId,updatedEmployeeData)) ;
     }
 
